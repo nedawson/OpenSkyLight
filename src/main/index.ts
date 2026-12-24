@@ -25,6 +25,7 @@ import { createListsService } from './services/listsService'
 import { createMealsService } from './services/mealsService'
 import { createKiosk } from './kiosk/kiosk'
 import { createUpdater } from './updater'
+import { allowClose } from './kiosk/exit'
 import { createRssService } from './services/rssService'
 import { createCameraService } from './services/cameraService'
 import { createBirdNetService } from './services/birdnetService'
@@ -133,6 +134,10 @@ if (!gotLock) {
       createMainWindow()
     }
   })
+
+  // app.quit() — from SIGTERM at session end, the updater, or the PIN exit —
+  // must be able to close the kiosk window; only stray close requests are refused
+  app.on('before-quit', () => allowClose())
 
   app.on('window-all-closed', () => {
     app.quit()

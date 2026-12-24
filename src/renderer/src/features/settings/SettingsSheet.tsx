@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { CalendarDto, ChoreDto, PersonDto, PersonRole, RecurrenceInput, RewardDto } from '@shared/types'
-import { PERSON_COLORS } from '@shared/types'
+import { CHORE_ICONS, PERSON_COLORS } from '@shared/types'
 import { describeRecurrence } from '@shared/recurrence/build'
 import {
   useAppInfo,
@@ -543,6 +543,7 @@ function ChoresTab() {
 
   const [editingChore, setEditingChore] = useState<ChoreDto | 'new' | null>(null)
   const [choreTitle, setChoreTitle] = useState('')
+  const [choreIcon, setChoreIcon] = useState<string | null>(null)
   const [chorePerson, setChorePerson] = useState<string | null>(null)
   const [choreStars, setChoreStars] = useState(1)
   const [schedule, setSchedule] = useState<ScheduleKind>('daily')
@@ -557,6 +558,7 @@ function ChoresTab() {
     setEditingChore(c)
     if (c === 'new') {
       setChoreTitle('')
+      setChoreIcon(null)
       setChorePerson(people[0]?.id ?? null)
       setChoreStars(1)
       setSchedule('daily')
@@ -564,6 +566,7 @@ function ChoresTab() {
       setRoutine('any')
     } else {
       setChoreTitle(c.title)
+      setChoreIcon(c.icon)
       setChorePerson(c.personId)
       setChoreStars(c.starsValue)
       setSchedule(scheduleOf(c.recurrence))
@@ -582,6 +585,7 @@ function ChoresTab() {
           : { freq: 'weekly', byWeekdays: weekdays.length > 0 ? weekdays : [0] }
     const common = {
       title: choreTitle.trim(),
+      icon: choreIcon,
       personId: chorePerson,
       starsValue: choreStars,
       recurrence,
@@ -632,7 +636,10 @@ function ChoresTab() {
               >
                 <span className="h-6 w-6 shrink-0 rounded-full" style={{ backgroundColor: person?.color ?? '#999' }} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-lg font-bold">{c.title}</span>
+                  <span className="block truncate text-lg font-bold">
+                    {c.icon ? `${c.icon} ` : ''}
+                    {c.title}
+                  </span>
                   <span className="block text-sm font-bold text-ink-faint">
                     {person?.name ?? '—'} · {c.recurrence ? describeRecurrence(c.recurrence) : 'One time'}
                     {c.routine ? ` · ${c.routine}` : ''}
@@ -695,6 +702,35 @@ function ChoresTab() {
           <div>
             <FieldLabel>Chore</FieldLabel>
             <OskInput value={choreTitle} onChange={setChoreTitle} placeholder="e.g. Make your bed" autoFocus={editingChore === 'new'} />
+          </div>
+          <div>
+            <FieldLabel>Icon</FieldLabel>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setChoreIcon(null)}
+                aria-pressed={choreIcon === null}
+                className={`pressable h-12 rounded-xl px-3 text-sm font-bold ${
+                  choreIcon === null ? 'bg-ember text-white' : 'bg-paper-deep/50 text-ink-soft'
+                }`}
+              >
+                None
+              </button>
+              {CHORE_ICONS.map((icon) => (
+                <button
+                  key={icon}
+                  type="button"
+                  onClick={() => setChoreIcon(icon)}
+                  aria-pressed={choreIcon === icon}
+                  aria-label={`Icon ${icon}`}
+                  className={`pressable h-12 w-12 rounded-xl text-2xl leading-none ${
+                    choreIcon === icon ? 'bg-ember/25 ring-2 ring-ember' : 'bg-paper-deep/50'
+                  }`}
+                >
+                  {icon}
+                </button>
+              ))}
+            </div>
           </div>
           <div>
             <FieldLabel>Who</FieldLabel>
@@ -1162,6 +1198,37 @@ function SleepSection() {
   )
 }
 
+function ExitSection() {
+  const { data: auth } = useAuthStatus()
+  const [error, setError] = useState<string | null>(null)
+  if (!auth) return null
+  return (
+    <div>
+      <FieldLabel>Exit</FieldLabel>
+      <div className="flex flex-col gap-3 rounded-2xl bg-paper-deep/50 p-4">
+        <p className="text-base font-semibold text-ink-soft">
+          {auth.pinSet
+            ? 'Close OpenSkyLight. On a locked kiosk this is the only way out, and it needs the PIN.'
+            : 'Set a PIN above first — exiting is only available once the parental lock is on.'}
+        </p>
+        {error && <p className="text-sm font-bold text-ember-deep">{error}</p>}
+        <div>
+          <BigButton
+            variant="danger"
+            disabled={!auth.pinSet}
+            onClick={() => {
+              setError(null)
+              ipcInvoke('app:exitKiosk', undefined).catch((e: Error) => setError(e.message))
+            }}
+          >
+            Exit OpenSkyLight
+          </BigButton>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function GeneralTab() {
   const { data: settings } = useSettings()
   const mutation = useSettingsMutation()
@@ -1191,6 +1258,7 @@ function GeneralTab() {
       <ScreensaverSection />
       <SleepSection />
       <ParentalLockSection />
+      <ExitSection />
       <CompanionSection />
       <div>
         <FieldLabel>Default screen</FieldLabel>

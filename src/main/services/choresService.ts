@@ -46,6 +46,7 @@ export function createChoresService(db: AppDb, deviceTz: () => string) {
       .values({
         id,
         title: input.title,
+        icon: input.icon ?? null,
         personId: input.personId,
         starsValue: input.starsValue,
         scheduleRrule: input.recurrence ? buildRRuleString(input.recurrence, zone) : null,
@@ -63,6 +64,7 @@ export function createChoresService(db: AppDb, deviceTz: () => string) {
     const zone = deviceTz()
     const patch: Partial<typeof chores.$inferInsert> = {}
     if (input.title !== undefined) patch.title = input.title
+    if (input.icon !== undefined) patch.icon = input.icon
     if (input.personId !== undefined) patch.personId = input.personId
     if (input.starsValue !== undefined) patch.starsValue = input.starsValue
     if (input.recurrence !== undefined) {

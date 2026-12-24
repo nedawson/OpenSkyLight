@@ -21,6 +21,21 @@ describe('chores + rewards', () => {
       .run()
   })
 
+  it('stores a chore icon and returns it on the list and the day board', () => {
+    const c = chores.create({ title: 'Make bed', icon: '🛏️', personId: 'kid1', starsValue: 1, recurrence: { freq: 'daily' }, anchorDate: '2026-06-08' })
+    expect(c.icon).toBe('🛏️')
+    expect(chores.list()[0].icon).toBe('🛏️')
+    expect(chores.getDay('2026-06-08')[0].icon).toBe('🛏️')
+    // omitted on update = unchanged; explicit null clears it
+    expect(chores.update({ id: c.id, title: 'Make the bed' }).icon).toBe('🛏️')
+    expect(chores.update({ id: c.id, icon: null }).icon).toBeNull()
+  })
+
+  it('chores default to no icon', () => {
+    const c = chores.create({ title: 'Brush teeth', personId: 'kid1', starsValue: 1, recurrence: { freq: 'daily' } })
+    expect(c.icon).toBeNull()
+  })
+
   it('daily chores are due every day from their anchor', () => {
     chores.create({ title: 'Make bed', personId: 'kid1', starsValue: 2, recurrence: { freq: 'daily' }, anchorDate: '2026-06-08' })
     expect(chores.getDay('2026-06-07')).toHaveLength(0) // before anchor

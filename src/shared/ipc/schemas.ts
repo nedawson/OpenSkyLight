@@ -181,9 +181,12 @@ export const icsAddSchema = z.object({
 })
 
 const routine = z.enum(['morning', 'evening']).nullable()
+/** one emoji (may be several code points), or null for none */
+const choreIcon = z.string().trim().min(1).max(16).nullable()
 
 export const choreCreateSchema = z.object({
   title: z.string().trim().min(1).max(120),
+  icon: choreIcon.optional(),
   personId: id,
   starsValue: z.number().int().min(0).max(99),
   recurrence: recurrenceSchema.nullish(),
@@ -194,6 +197,7 @@ export const choreCreateSchema = z.object({
 export const choreUpdateSchema = z.object({
   id,
   title: z.string().trim().min(1).max(120).optional(),
+  icon: choreIcon.optional(),
   personId: id.optional(),
   starsValue: z.number().int().min(0).max(99).optional(),
   recurrence: recurrenceSchema.nullable().optional(),

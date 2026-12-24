@@ -5,6 +5,8 @@ directories:
   buildResources: resources
 files:
   - out/**
+  # window icon, loaded by src/main/window.ts at runtime
+  - resources/icon.png
 asarUnpack:
   - node_modules/better-sqlite3/**
   - node_modules/ffmpeg-static/**

@@ -52,6 +52,11 @@ function ChoreRow({
       >
         {chore.completed && <CheckIcon size={24} className="animate-pop" style={{ color: textOn(person.color) }} />}
       </span>
+      {chore.icon && (
+        <span className="shrink-0 text-2xl leading-none" aria-hidden="true">
+          {chore.icon}
+        </span>
+      )}
       <span
         className={`min-w-0 flex-1 truncate text-lg font-bold ${chore.completed ? 'text-ink-faint line-through' : ''}`}
       >

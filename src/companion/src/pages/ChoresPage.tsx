@@ -51,6 +51,7 @@ export function ChoresPage() {
                   <span
                     className={`min-w-0 flex-1 truncate py-2 text-base font-semibold ${chore.completed ? 'text-ink-faint line-through' : ''}`}
                   >
+                    {chore.icon ? `${chore.icon} ` : ''}
                     {chore.title}
                   </span>
                   {chore.starsValue > 0 && (
@@ -231,6 +232,7 @@ function ManageChoreRow({ chore, person }: { chore: ChoreDto; person: PersonDto 
             onClick={() => setEditing(true)}
             className="pressable min-w-0 flex-1 truncate py-1 text-left text-base font-bold"
           >
+            {chore.icon ? `${chore.icon} ` : ''}
             {chore.title}
             <span className="ml-2 text-sm font-extrabold text-ink-faint">★ {chore.starsValue}</span>
           </button>

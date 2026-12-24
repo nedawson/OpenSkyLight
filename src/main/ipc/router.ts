@@ -4,7 +4,8 @@ import type { ZodType } from 'zod'
 import { ZodError } from 'zod'
 import type { IpcChannel, IpcContract, IpcResult } from '@shared/ipc/contract'
 import * as s from '@shared/ipc/schemas'
-import { AppError } from '../services/errors'
+import { AppError, invalid } from '../services/errors'
+import { exitByPin } from '../kiosk/exit'
 import type { SettingsService } from '../services/settingsService'
 import type { PeopleService } from '../services/peopleService'
 import type { CalendarService } from '../services/calendarService'
@@ -55,6 +56,7 @@ export interface Services {
  * the renderer's lock screen is UX, this is the security boundary.
  */
 const PARENT_GATED: Set<IpcChannel> = new Set([
+  'app:exitKiosk',
   'settings:set',
   'auth:setPin',
   'google:setCredentials',
@@ -184,6 +186,11 @@ export function buildChannelTable(services: Services): ChannelTable {
     plaintextSecrets: secretsStoredAsPlainText()
   }))
   handle('app:installUpdate', null, () => services.updater.quitAndInstall())
+  handle('app:exitKiosk', null, () => {
+    // without a PIN the gate is open to anyone, which would make the lock pointless
+    if (!services.auth.pinSet()) throw invalid('Set a parental PIN before using Exit')
+    exitByPin()
+  })
 
   handle('settings:getAll', null, () => {
     const all = services.settings.getAll()

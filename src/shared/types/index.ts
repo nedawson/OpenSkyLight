@@ -235,8 +235,16 @@ export interface ChoreDto {
   sortOrder: number
 }
 
+/** Emoji offered in the chore editor. Any short string is accepted; this is just the picker. */
+export const CHORE_ICONS = [
+  '🙏', '📖', '🛏️', '🥞', '🪥', '👕', '💇', '💪', '🚿', '🎹', '🏫', '📚',
+  '🧺', '🧽', '🧹', '✨', '🗑️', '🌱', '🍃', '📬', '🛋️', '🧸', '💧', '🌙',
+  '👚', '🚽', '🍽️', '🐶', '🐱', '🚲', '🎒', '⭐'
+] as const
+
 export interface ChoreCreateInput {
   title: string
+  icon?: string | null
   personId: string
   starsValue: number
   recurrence?: RecurrenceInput | null
@@ -247,6 +255,7 @@ export interface ChoreCreateInput {
 export interface ChoreUpdateInput {
   id: string
   title?: string
+  icon?: string | null
   personId?: string
   starsValue?: number
   recurrence?: RecurrenceInput | null

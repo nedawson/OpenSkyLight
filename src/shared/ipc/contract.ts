@@ -37,6 +37,8 @@ export type IpcContract = {
     res: { version: string; platform: string; zone: string; plaintextSecrets: boolean }
   }
   'app:installUpdate': { req: void; res: void }
+  /** Quit a locked kiosk. Parent-gated, and refused until a PIN exists. */
+  'app:exitKiosk': { req: void; res: void }
 
   'settings:getAll': { req: void; res: AppSettings }
   'settings:set': { req: { patch: Partial<AppSettings> }; res: AppSettings }
